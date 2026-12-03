@@ -1,0 +1,10 @@
+{
+  "description": "A French-language ticketing platform for event organizers and attendees in Cameroon to manage sales, reserve passes, and access QR tickets.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
