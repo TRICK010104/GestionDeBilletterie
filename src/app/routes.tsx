@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { createBrowserRouter, Link, NavLink, Outlet, useNavigate } from "react-router";
 import { QRCodeSVG } from "qrcode.react";
+import DesignSystemPage from "../design-system/DesignSystemPage";
 
 type EventCardProps = {
   date: string;
@@ -489,5 +490,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: "/organisateur/scanner", Component: ScannerPage },
+  { path: "/design-system", Component: DesignSystemPage },
   { path: "*", Component: NotFoundPage },
 ]);

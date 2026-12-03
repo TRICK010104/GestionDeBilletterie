@@ -27,6 +27,18 @@ pnpm build
 - `/mes-billets` : billet enregistré
 - `/organisateur` : tableau des ventes
 - `/organisateur/scanner` : scanner et résultat de validation simulé
+- `/design-system` : documentation vivante des tokens, composants et états
+
+## Design system
+
+Le design system Ticketi se trouve dans `src/design-system/` :
+
+- `tokens.css` : couleurs sémantiques, typographie, espaces, rayons, élévations et thèmes ;
+- `components.tsx` : boutons, badges, cartes, champs, typographie et états système ;
+- `design-system.css` : styles des composants ;
+- `DesignSystemPage.tsx` et `showcase.css` : documentation interactive.
+
+Les composants applicatifs doivent utiliser les tokens `--ds-*`. Les anciens noms de variables sont conservés comme alias pendant la migration des écrans existants.
 
 Les données affichées sont uniquement des données de démonstration locales. Elles ne constituent pas un contrat backend.
 

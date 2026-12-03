@@ -1,35 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
+@import "./design-system/tokens.css";
 @import "tailwindcss";
-
-:root {
-  --ink: #14213d;
-  --ink-soft: #536078;
-  --paper: #f5f7fb;
-  --white: #ffffff;
-  --line: #dce2ec;
-  --brand: #175cd3;
-  --brand-dark: #1047a8;
-  --sun: #ffcc4d;
-  --mint: #d8f3e8;
-  --success: #12805c;
-  --danger: #c93535;
-  --shadow: 0 14px 35px rgba(20, 33, 61, 0.1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f4f7ff;
-    --ink-soft: #aab4c7;
-    --paper: #0f172b;
-    --white: #172137;
-    --line: #2d3950;
-    --brand: #72a5ff;
-    --brand-dark: #95baff;
-    --mint: #173e36;
-    --success: #66d1ad;
-    --shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
-  }
-}
 
 @layer base {
   * {

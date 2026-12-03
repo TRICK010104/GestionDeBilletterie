@@ -1,0 +1,312 @@
+.ds-button {
+  min-height: 2.75rem;
+  padding: 0 var(--ds-space-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-md);
+  font: 700 var(--ds-text-sm) var(--ds-font-body);
+  text-decoration: none;
+  transition:
+    background var(--ds-duration-fast),
+    border-color var(--ds-duration-fast),
+    transform var(--ds-duration-fast);
+}
+
+.ds-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.ds-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.ds-button--primary {
+  color: var(--ds-color-on-brand);
+  background: var(--ds-color-brand-600);
+  box-shadow: 0 0.5rem 1.125rem color-mix(in srgb, var(--ds-color-brand-600) 25%, transparent);
+}
+
+.ds-button--primary:hover:not(:disabled) {
+  background: var(--ds-color-brand-700);
+}
+
+.ds-button--secondary {
+  color: var(--ds-color-brand-600);
+  border-color: var(--ds-color-brand-100);
+  background: var(--ds-color-brand-50);
+}
+
+.ds-button--quiet {
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+
+.ds-button--danger {
+  color: var(--ds-color-danger);
+  background: var(--ds-color-danger-soft);
+}
+
+.ds-button--sm {
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-4);
+}
+
+.ds-button--lg {
+  min-height: 3.5rem;
+  padding-inline: var(--ds-space-6);
+  font-size: var(--ds-text-md);
+}
+
+.ds-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ds-badge {
+  width: fit-content;
+  min-height: 1.625rem;
+  padding: 0 var(--ds-space-2);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-bg);
+  font-size: var(--ds-text-xs);
+  font-weight: 800;
+}
+
+.ds-badge--brand {
+  color: var(--ds-color-brand-600);
+  background: var(--ds-color-brand-50);
+}
+
+.ds-badge--success {
+  color: var(--ds-color-success);
+  background: var(--ds-color-success-soft);
+}
+
+.ds-badge--warning {
+  color: var(--ds-color-warning);
+  background: var(--ds-color-warning-soft);
+}
+
+.ds-badge--danger {
+  color: var(--ds-color-danger);
+  background: var(--ds-color-danger-soft);
+}
+
+.ds-card {
+  padding: var(--ds-space-5);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+}
+
+.ds-card--elevated {
+  border-color: transparent;
+  box-shadow: var(--ds-shadow-md);
+}
+
+.ds-field {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.ds-field__label {
+  color: var(--ds-color-text);
+  font-size: var(--ds-text-sm);
+  font-weight: 700;
+}
+
+.ds-field__control {
+  min-height: 3.25rem;
+  padding: 0 var(--ds-space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-surface);
+  transition:
+    border-color var(--ds-duration-fast),
+    box-shadow var(--ds-duration-fast);
+}
+
+.ds-field__control:focus-within {
+  border-color: var(--ds-color-brand-600);
+  box-shadow: 0 0 0 0.1875rem var(--ds-color-brand-100);
+}
+
+.ds-field__control--error {
+  border-color: var(--ds-color-danger);
+}
+
+.ds-field__control input {
+  min-width: 0;
+  width: 100%;
+  color: var(--ds-color-text);
+  background: transparent;
+  font-size: var(--ds-text-md);
+}
+
+.ds-field__control input::placeholder {
+  color: var(--ds-color-text-muted);
+}
+
+.ds-field__help {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-text-xs);
+}
+
+.ds-field__help--error {
+  color: var(--ds-color-danger);
+}
+
+.ds-heading {
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.ds-heading--1 {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: var(--ds-leading-tight);
+}
+
+.ds-heading--2 {
+  font-size: var(--ds-text-xl);
+  line-height: 1.15;
+}
+
+.ds-heading--3 {
+  font-size: var(--ds-text-lg);
+  line-height: 1.25;
+}
+
+.ds-text {
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-body);
+  line-height: var(--ds-leading-normal);
+}
+
+.ds-text--muted {
+  color: var(--ds-color-text-muted);
+}
+
+.ds-text--brand {
+  color: var(--ds-color-brand-600);
+}
+
+.ds-text--sm {
+  font-size: var(--ds-text-sm);
+}
+
+.ds-text--md {
+  font-size: var(--ds-text-md);
+}
+
+.ds-text--lg {
+  font-size: var(--ds-text-lg);
+}
+
+.ds-eyebrow {
+  color: var(--ds-color-brand-600);
+  font-size: var(--ds-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-stack--sm {
+  gap: var(--ds-space-2);
+}
+
+.ds-stack--md {
+  gap: var(--ds-space-4);
+}
+
+.ds-stack--lg {
+  gap: var(--ds-space-6);
+}
+
+.ds-brand {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text);
+  font: 800 var(--ds-text-xl) var(--ds-font-display);
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+.ds-brand__mark {
+  width: 2.125rem;
+  height: 2.125rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-color-on-brand);
+  background: var(--ds-color-brand-600);
+  transform: rotate(-5deg);
+}
+
+.ds-brand__mark svg {
+  width: 1.1875rem;
+}
+
+.ds-state {
+  min-height: 15rem;
+  padding: var(--ds-space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-3);
+  text-align: center;
+  border: 1px dashed var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+}
+
+.ds-state__icon {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-color-brand-600);
+  background: var(--ds-color-brand-50);
+}
+
+.ds-state--error .ds-state__icon {
+  color: var(--ds-color-danger);
+  background: var(--ds-color-danger-soft);
+}
+
+.ds-state--success .ds-state__icon {
+  color: var(--ds-color-success);
+  background: var(--ds-color-success-soft);
+}
+
+.ds-spin {
+  animation: ds-spin 900ms linear infinite;
+}
+
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

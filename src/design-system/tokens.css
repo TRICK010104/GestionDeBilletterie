@@ -1,0 +1,123 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Brand */
+  --ds-color-brand-50: #eef5ff;
+  --ds-color-brand-100: #d9e8ff;
+  --ds-color-brand-500: #2875e6;
+  --ds-color-brand-600: #175cd3;
+  --ds-color-brand-700: #1047a8;
+  --ds-color-accent-400: #ffcc4d;
+
+  /* Semantic surfaces and content */
+  --ds-color-bg: #f5f7fb;
+  --ds-color-surface: #ffffff;
+  --ds-color-surface-raised: #ffffff;
+  --ds-color-text: #14213d;
+  --ds-color-text-muted: #536078;
+  --ds-color-border: #dce2ec;
+  --ds-color-success: #12805c;
+  --ds-color-success-soft: #d8f3e8;
+  --ds-color-warning: #a45b00;
+  --ds-color-warning-soft: #fff1c7;
+  --ds-color-danger: #c93535;
+  --ds-color-danger-soft: #ffe8e8;
+  --ds-color-focus: #ffcc4d;
+  --ds-color-on-brand: #ffffff;
+
+  /* Typography */
+  --ds-font-body: "DM Sans", sans-serif;
+  --ds-font-display: "Manrope", sans-serif;
+  --ds-text-xs: 0.6875rem;
+  --ds-text-sm: 0.8125rem;
+  --ds-text-md: 0.9375rem;
+  --ds-text-lg: 1.125rem;
+  --ds-text-xl: 1.5rem;
+  --ds-text-2xl: 2.25rem;
+  --ds-leading-tight: 1.05;
+  --ds-leading-normal: 1.5;
+
+  /* Spacing */
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.25rem;
+  --ds-space-6: 1.5rem;
+  --ds-space-8: 2rem;
+  --ds-space-10: 2.5rem;
+  --ds-space-12: 3rem;
+
+  /* Shape and elevation */
+  --ds-radius-sm: 0.625rem;
+  --ds-radius-md: 0.875rem;
+  --ds-radius-lg: 1.25rem;
+  --ds-radius-xl: 1.5rem;
+  --ds-radius-full: 999px;
+  --ds-shadow-sm: 0 4px 14px rgba(20, 33, 61, 0.07);
+  --ds-shadow-md: 0 14px 35px rgba(20, 33, 61, 0.1);
+  --ds-duration-fast: 160ms;
+
+  /* Compatibility aliases used by product screens */
+  --ink: var(--ds-color-text);
+  --ink-soft: var(--ds-color-text-muted);
+  --paper: var(--ds-color-bg);
+  --white: var(--ds-color-surface);
+  --line: var(--ds-color-border);
+  --brand: var(--ds-color-brand-600);
+  --brand-dark: var(--ds-color-brand-700);
+  --sun: var(--ds-color-accent-400);
+  --mint: var(--ds-color-success-soft);
+  --success: var(--ds-color-success);
+  --danger: var(--ds-color-danger);
+  --shadow: var(--ds-shadow-md);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ds-color-brand-50: #172b4e;
+  --ds-color-brand-100: #1d3764;
+  --ds-color-brand-500: #72a5ff;
+  --ds-color-brand-600: #72a5ff;
+  --ds-color-brand-700: #95baff;
+  --ds-color-bg: #0f172b;
+  --ds-color-surface: #172137;
+  --ds-color-surface-raised: #1c2942;
+  --ds-color-text: #f4f7ff;
+  --ds-color-text-muted: #aab4c7;
+  --ds-color-border: #2d3950;
+  --ds-color-success: #66d1ad;
+  --ds-color-success-soft: #173e36;
+  --ds-color-warning: #ffd27a;
+  --ds-color-warning-soft: #46371c;
+  --ds-color-danger: #ff8f8f;
+  --ds-color-danger-soft: #492727;
+  --ds-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.18);
+  --ds-shadow-md: 0 14px 35px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ds-color-brand-50: #172b4e;
+    --ds-color-brand-100: #1d3764;
+    --ds-color-brand-500: #72a5ff;
+    --ds-color-brand-600: #72a5ff;
+    --ds-color-brand-700: #95baff;
+    --ds-color-bg: #0f172b;
+    --ds-color-surface: #172137;
+    --ds-color-surface-raised: #1c2942;
+    --ds-color-text: #f4f7ff;
+    --ds-color-text-muted: #aab4c7;
+    --ds-color-border: #2d3950;
+    --ds-color-success: #66d1ad;
+    --ds-color-success-soft: #173e36;
+    --ds-color-warning: #ffd27a;
+    --ds-color-warning-soft: #46371c;
+    --ds-color-danger: #ff8f8f;
+    --ds-color-danger-soft: #492727;
+    --ds-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.18);
+    --ds-shadow-md: 0 14px 35px rgba(0, 0, 0, 0.25);
+  }
+}
