@@ -66,7 +66,7 @@ export default function DesignSystemPage() {
             Fiable sur le terrain.
           </Heading>
           <Text tone="muted" size="lg">
-            Les fondations visuelles et interactives de Ticketi, pensées pour acheter, vendre et
+            Les fondations visuelles et interactives de Korapass, pensées pour acheter, vendre et
             scanner des billets avec peu de réseau.
           </Text>
           <ButtonLink to="/" variant="quiet">

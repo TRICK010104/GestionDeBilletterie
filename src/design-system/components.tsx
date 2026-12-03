@@ -200,11 +200,11 @@ export function Stack({
 
 export function BrandLockup() {
   return (
-    <Link className="ds-brand" to="/" aria-label="Ticketi, accueil">
+    <Link className="ds-brand" to="/" aria-label="Korapass, accueil">
       <span className="ds-brand__mark">
         <Ticket aria-hidden="true" />
       </span>
-      <span>ticketi</span>
+      <span>korapass</span>
     </Link>
   );
 }

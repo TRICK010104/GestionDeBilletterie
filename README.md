@@ -1,6 +1,8 @@
-# Gestion de Billetterie
+# Korapass
 
 Interface mobile de billetterie en français pour les acheteurs et les organisateurs.
+
+> L’état détaillé des fonctionnalités, limites et prochaines étapes est disponible dans le [rapport d’état de l’application](docs/ETAT_APPLICATION.md).
 
 ## Démarrer
 
@@ -22,16 +24,32 @@ pnpm build
 ## Parcours disponibles
 
 - `/` : catalogue et recherche
-- `/evenements/douala-music-night` : détail et choix du pass
-- `/reservation/demo/billets` : billet avec QR disponible hors ligne une fois chargé
+- `/evenements/:eventId` : détail d’un événement
+- `/reservation/pass` : choix Solo ou Duo
+- `/reservation/connexion` : téléphone ou e-mail
+- `/reservation/participants` : saisie des participants
+- `/reservation/paiement` : simulation Mobile Money ou carte
+- `/reservation/demo/billets` : un ou deux billets avec QR
 - `/mes-billets` : billet enregistré
 - `/organisateur` : tableau des ventes
+- `/organisateur/connexion` : connexion locale de démonstration
+- `/organisateur/evenements/nouveau/*` : création guidée d’un événement
+- `/organisateur/ventes` : détail des ventes
 - `/organisateur/scanner` : scanner et résultat de validation simulé
 - `/design-system` : documentation vivante des tokens, composants et états
 
+## Données locales de démonstration
+
+Les formulaires acheteur et organisateur enregistrent automatiquement leur saisie dans `localStorage`.
+Un événement publié réapparaît dans le catalogue du même navigateur. Un pass Duo génère deux
+participants et deux QR distincts après confirmation locale du paiement.
+
+Ces données ne sont pas envoyées à un serveur et peuvent être supprimées depuis les outils du
+navigateur. Les écrans de paiement et de scan indiquent explicitement qu’il s’agit d’une simulation.
+
 ## Design system
 
-Le design system Ticketi se trouve dans `src/design-system/` :
+Le design system Korapass se trouve dans `src/design-system/` :
 
 - `tokens.css` : couleurs sémantiques, typographie, espaces, rayons, élévations et thèmes ;
 - `components.tsx` : boutons, badges, cartes, champs, typographie et états système ;
