@@ -13,6 +13,8 @@ import {
   CreditCard,
   Home,
   LayoutDashboard,
+  LockKeyhole,
+  LogOut,
   Mail,
   MapPin,
   Menu,
@@ -25,18 +27,34 @@ import {
   Sparkles,
   Sun,
   Ticket,
+  UserRound,
   Users,
   WifiOff,
   X,
   Zap,
 } from "lucide-react";
-import { createBrowserRouter, Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import {
+  createBrowserRouter,
+  Link,
+  Navigate,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { QRCodeSVG } from "qrcode.react";
 import DesignSystemPage from "../design-system/DesignSystemPage";
 import { readLocal, useLocalState, writeLocal } from "./local-store";
 
 type TicketType = "solo" | "duo";
 type PaymentMethod = "mtn" | "orange" | "card";
+
+type DemoSession = {
+  id: string;
+  name: string;
+  contact: string;
+  createdAt: string;
+};
 
 type EventRecord = {
   id: string;
@@ -134,6 +152,7 @@ function ThemeButton() {
 function AppLayout() {
   const location = useLocation();
   const isOrganizer = location.pathname.startsWith("/organisateur");
+  const session = readLocal<DemoSession | null>("korapass.session", null);
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -142,6 +161,16 @@ function AppLayout() {
           <span className="network-pill">
             <WifiOff /> Mode démo local
           </span>
+          {session ? (
+            <Link className="account-chip" to="/compte">
+              <span>{session.name.charAt(0).toUpperCase()}</span>
+              <strong>{session.name.split(" ")[0]}</strong>
+            </Link>
+          ) : (
+            <Link className="header-login" to="/connexion">
+              Se connecter
+            </Link>
+          )}
           <ThemeButton />
         </div>
       </header>
@@ -160,6 +189,10 @@ function AppLayout() {
         <NavLink to="/organisateur">
           <LayoutDashboard />
           <span>Organiser</span>
+        </NavLink>
+        <NavLink to="/compte">
+          <CircleUserRound />
+          <span>Compte</span>
         </NavLink>
       </nav>
       <aside className="desktop-rail">
@@ -180,6 +213,10 @@ function AppLayout() {
           <NavLink to="/organisateur/scanner">
             <ScanLine />
             Scanner
+          </NavLink>
+          <NavLink to="/compte">
+            <CircleUserRound />
+            Mon compte
           </NavLink>
         </div>
         <Link className="rail-create" to="/organisateur/evenements/nouveau/type">
@@ -945,44 +982,7 @@ function OrganizerHomePage() {
   );
 }
 
-function OrganizerLoginPage() {
-  const navigate = useNavigate();
-  const [contact, setContact] = useLocalState("korapass.organizer.contact", "");
-  return (
-    <div className="auth-page">
-      <div className="auth-ticket">
-        <Brand />
-        <span className="eyebrow">Espace organisateur</span>
-        <h1>Votre billetterie tient dans votre poche.</h1>
-        <p>Créez, vendez et contrôlez les entrées depuis un seul endroit.</p>
-      </div>
-      <form
-        className="auth-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          navigate("/organisateur");
-        }}
-      >
-        <h2>Se connecter</h2>
-        <p>Nous simulerons l’envoi d’un code. Votre saisie reste sur cet appareil.</p>
-        <Field label="Téléphone ou e-mail">
-          <input
-            required
-            value={contact}
-            onChange={(event) => setContact(event.target.value)}
-            placeholder="+237 6 99 00 00 00"
-          />
-        </Field>
-        <button className="button button--primary button--wide" type="submit">
-          Recevoir mon code <ArrowRight />
-        </button>
-        <Link className="text-link" to="/">
-          Retour aux événements
-        </Link>
-      </form>
-    </div>
-  );
-}
+// REMOVED: the organizer-only login was replaced by the shared /connexion and /inscription flow.
 
 function OrganizerFlow({
   step,
@@ -1470,30 +1470,370 @@ function NotFoundPage() {
   );
 }
 
+// [ADDED · BLUE] Route-level session guard for every protected Korapass screen.
+function ProtectedRoutes() {
+  const location = useLocation();
+  const [checking, setChecking] = useState(true);
+  const [session, setSession] = useState<DemoSession | null>(null);
+
+  useEffect(() => {
+    setSession(readLocal<DemoSession | null>("korapass.session", null));
+    setChecking(false);
+  }, []);
+
+  if (checking) {
+    return (
+      <div className="session-loading" role="status" aria-live="polite">
+        <span className="brand-mark">
+          <Ticket aria-hidden="true" />
+        </span>
+        <strong>Vérification de votre session…</strong>
+        <i />
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <Navigate
+        to="/connexion"
+        replace
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
+  }
+
+  return <Outlet />;
+}
+
+// [ADDED · BLUE] Shared French connection and registration experience.
+function AuthAccessPage({ mode }: { mode: "connexion" | "inscription" }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isSignup = mode === "inscription";
+  const destination = (location.state as { from?: string } | null)?.from ?? "/compte";
+  const existingProfile = readLocal<DemoSession | null>("korapass.profile", null);
+  const [name, setName] = useState(existingProfile?.name ?? "");
+  const [contact, setContact] = useState(existingProfile?.contact ?? "");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (readLocal<DemoSession | null>("korapass.session", null)) {
+      navigate(destination, { replace: true });
+    }
+  }, [destination, navigate]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const cleanContact = contact.trim();
+    const cleanName = name.trim();
+
+    if (isSignup && cleanName.length < 2) {
+      setError("Indiquez votre nom pour personnaliser votre compte.");
+      return;
+    }
+    if (cleanContact.length < 6) {
+      setError("Saisissez un numéro ou une adresse e-mail valide.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Utilisez au moins 6 caractères pour cette démonstration.");
+      return;
+    }
+    if (isSignup && password !== confirmation) {
+      setError("Les deux mots de passe ne correspondent pas.");
+      return;
+    }
+    if (isSignup && !accepted) {
+      setError("Acceptez les conditions pour créer le compte de démonstration.");
+      return;
+    }
+
+    setError("");
+    setBusy(true);
+    const displayName =
+      cleanName ||
+      existingProfile?.name ||
+      cleanContact.split("@")[0].replace(/[._-]+/g, " ") ||
+      "Invité";
+    const session: DemoSession = {
+      id: existingProfile?.id ?? crypto.randomUUID(),
+      name: displayName,
+      contact: cleanContact,
+      createdAt: existingProfile?.createdAt ?? new Date().toISOString(),
+    };
+
+    window.setTimeout(() => {
+      writeLocal("korapass.profile", session);
+      writeLocal("korapass.session", session);
+      navigate(destination, { replace: true });
+    }, 450);
+  }
+
+  return (
+    <main className="access-page">
+      <section className="access-story">
+        <Brand />
+        <div className="access-story-copy">
+          <span className="eyebrow">Votre place vous attend</span>
+          <h1>
+            Un compte.
+            <br />
+            Tous vos <em>moments.</em>
+          </h1>
+          <p>Retrouvez vos billets, vos réservations et vos événements sur cet appareil.</p>
+          <div className="access-ticket-strip">
+            <span>
+              <Ticket /> Billets regroupés
+            </span>
+            <span>
+              <WifiOff /> QR accessibles hors ligne
+            </span>
+          </div>
+        </div>
+        <small>Korapass · Billetterie locale de démonstration</small>
+      </section>
+
+      <section className="access-panel">
+        <div className="access-panel-inner">
+          <Link className="back-link" to="/">
+            <ArrowLeft /> Retour au catalogue
+          </Link>
+          <span className="eyebrow">
+            {isSignup ? "Nouveau sur Korapass" : "Heureux de vous revoir"}
+          </span>
+          <h2>{isSignup ? "Créer votre compte" : "Se connecter"}</h2>
+          <p>
+            {isSignup
+              ? "Vos informations restent dans ce navigateur pour la démonstration."
+              : "Accédez à vos billets et continuez là où vous vous étiez arrêté."}
+          </p>
+
+          <form className="access-form" onSubmit={submit} noValidate>
+            {isSignup && (
+              <Field label="Nom complet">
+                <span className="field-icon">
+                  <UserRound />
+                </span>
+                <input
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Ex. Mireille N."
+                />
+              </Field>
+            )}
+            <Field label="Téléphone ou e-mail">
+              <span className="field-icon">
+                <Mail />
+              </span>
+              <input
+                autoComplete="username"
+                value={contact}
+                onChange={(event) => setContact(event.target.value)}
+                placeholder="+237 6 99 00 00 00"
+              />
+            </Field>
+            <Field label="Mot de passe" hint="Il n’est jamais enregistré dans le navigateur.">
+              <span className="field-icon">
+                <LockKeyhole />
+              </span>
+              <input
+                type="password"
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="6 caractères minimum"
+              />
+            </Field>
+            {isSignup && (
+              <>
+                <Field label="Confirmer le mot de passe">
+                  <span className="field-icon">
+                    <ShieldCheck />
+                  </span>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmation}
+                    onChange={(event) => setConfirmation(event.target.value)}
+                    placeholder="Saisissez-le à nouveau"
+                  />
+                </Field>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={accepted}
+                    onChange={(event) => setAccepted(event.target.checked)}
+                  />
+                  <span>J’accepte les conditions de cette démonstration locale.</span>
+                </label>
+              </>
+            )}
+            {error && (
+              <p className="access-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="button button--primary button--wide" type="submit" disabled={busy}>
+              {busy
+                ? isSignup
+                  ? "Création du compte…"
+                  : "Connexion…"
+                : isSignup
+                  ? "Créer mon compte"
+                  : "Se connecter"}
+              {!busy && <ArrowRight />}
+            </button>
+          </form>
+
+          <p className="access-switch">
+            {isSignup ? "Vous avez déjà un compte ?" : "Pas encore de compte ?"}
+            <Link to={isSignup ? "/connexion" : "/inscription"} state={location.state}>
+              {isSignup ? "Se connecter" : "Créer un compte"}
+            </Link>
+          </p>
+          <div className="demo-security-note">
+            <ShieldCheck />
+            <span>
+              <strong>Session de démonstration</strong>Ce garde organise l’interface, mais ne
+              remplace pas une sécurité backend.
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+// [ADDED · BLUE] Local account screen and session logout action.
+function AccountPage() {
+  const navigate = useNavigate();
+  const session = readLocal<DemoSession | null>("korapass.session", null);
+  const tickets = readLocal<{ name: string; code: string }[]>("korapass.tickets", []);
+  const events = readLocal<EventRecord[]>("korapass.events", []);
+
+  function logout() {
+    window.localStorage.removeItem("korapass.session");
+    navigate("/connexion", { replace: true });
+  }
+
+  if (!session) return null;
+
+  return (
+    <div className="page account-page">
+      <PageIntro
+        eyebrow="Votre espace"
+        title={`Bonjour, ${session.name.split(" ")[0]}.`}
+        description="Vos informations de démonstration sont conservées uniquement sur cet appareil."
+        action={
+          <button className="button button--secondary" onClick={logout}>
+            <LogOut /> Se déconnecter
+          </button>
+        }
+      />
+      <section className="account-profile">
+        <div className="account-avatar">{session.name.charAt(0).toUpperCase()}</div>
+        <div>
+          <span>Compte Korapass</span>
+          <h2>{session.name}</h2>
+          <p>{session.contact}</p>
+        </div>
+        <span className="status status--paid">
+          <Check />
+          Session active
+        </span>
+      </section>
+      <div className="account-grid">
+        <Link to="/mes-billets">
+          <span>
+            <Ticket />
+          </span>
+          <div>
+            <strong>Mes billets</strong>
+            <small>
+              {tickets.length} billet{tickets.length > 1 ? "s" : ""} enregistré
+              {tickets.length > 1 ? "s" : ""}
+            </small>
+          </div>
+          <ChevronRight />
+        </Link>
+        <Link to="/organisateur">
+          <span>
+            <LayoutDashboard />
+          </span>
+          <div>
+            <strong>Mes événements</strong>
+            <small>
+              {events.length} événement{events.length > 1 ? "s" : ""} local
+              {events.length > 1 ? "aux" : ""}
+            </small>
+          </div>
+          <ChevronRight />
+        </Link>
+      </div>
+      <div className="account-local-note">
+        <WifiOff />
+        <div>
+          <strong>Données locales</strong>
+          <p>
+            Supprimer les données du navigateur effacera cette session, les brouillons et les
+            billets de démonstration.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     path: "/",
     Component: AppLayout,
     children: [
       { index: true, Component: CatalogPage },
-      { path: "evenements/:eventId", Component: EventPage },
-      { path: "reservation/pass", Component: PassPage },
-      { path: "reservation/connexion", Component: LoginPage },
-      { path: "reservation/participants", Component: ParticipantsPage },
-      { path: "reservation/paiement", Component: PaymentPage },
-      { path: "reservation/:reservationId/billets", Component: TicketsPage },
-      { path: "mes-billets", Component: TicketsPage },
-      { path: "organisateur", Component: OrganizerHomePage },
-      { path: "organisateur/ventes", Component: SalesPage },
-      { path: "organisateur/evenements/nouveau/type", Component: EventTypePage },
-      { path: "organisateur/evenements/nouveau/details", Component: EventDetailsPage },
-      { path: "organisateur/evenements/nouveau/pass", Component: EventPassPage },
-      { path: "organisateur/evenements/nouveau/recapitulatif", Component: EventSummaryPage },
-      { path: "organisateur/evenements/nouveau/confirmation", Component: EventConfirmationPage },
+      // [ADDED · BLUE] All business routes are nested under the session guard.
+      {
+        Component: ProtectedRoutes,
+        children: [
+          { path: "compte", Component: AccountPage },
+          { path: "evenements/:eventId", Component: EventPage },
+          { path: "reservation/pass", Component: PassPage },
+          { path: "reservation/connexion", Component: LoginPage },
+          { path: "reservation/participants", Component: ParticipantsPage },
+          { path: "reservation/paiement", Component: PaymentPage },
+          { path: "reservation/:reservationId/billets", Component: TicketsPage },
+          { path: "mes-billets", Component: TicketsPage },
+          { path: "organisateur", Component: OrganizerHomePage },
+          { path: "organisateur/ventes", Component: SalesPage },
+          { path: "organisateur/evenements/nouveau/type", Component: EventTypePage },
+          { path: "organisateur/evenements/nouveau/details", Component: EventDetailsPage },
+          { path: "organisateur/evenements/nouveau/pass", Component: EventPassPage },
+          {
+            path: "organisateur/evenements/nouveau/recapitulatif",
+            Component: EventSummaryPage,
+          },
+          {
+            path: "organisateur/evenements/nouveau/confirmation",
+            Component: EventConfirmationPage,
+          },
+        ],
+      },
     ],
   },
-  { path: "/organisateur/connexion", Component: OrganizerLoginPage },
-  { path: "/organisateur/scanner", Component: ScannerPage },
-  { path: "/design-system", Component: DesignSystemPage },
+  // [ADDED · BLUE] Public authentication routes.
+  { path: "/connexion", element: <AuthAccessPage mode="connexion" /> },
+  { path: "/inscription", element: <AuthAccessPage mode="inscription" /> },
+  {
+    Component: ProtectedRoutes,
+    children: [
+      { path: "/organisateur/scanner", Component: ScannerPage },
+      { path: "/design-system", Component: DesignSystemPage },
+    ],
+  },
   { path: "*", Component: NotFoundPage },
 ]);

@@ -24,6 +24,9 @@ pnpm build
 ## Parcours disponibles
 
 - `/` : catalogue et recherche
+- `/connexion` : connexion à la session locale
+- `/inscription` : création d’un profil local
+- `/compte` : profil, billets, événements et déconnexion
 - `/evenements/:eventId` : détail d’un événement
 - `/reservation/pass` : choix Solo ou Duo
 - `/reservation/connexion` : téléphone ou e-mail
@@ -46,6 +49,22 @@ participants et deux QR distincts après confirmation locale du paiement.
 
 Ces données ne sont pas envoyées à un serveur et peuvent être supprimées depuis les outils du
 navigateur. Les écrans de paiement et de scan indiquent explicitement qu’il s’agit d’une simulation.
+
+## Session locale et routes protégées
+
+Seules les routes `/`, `/connexion` et `/inscription` sont publiques. Les pages métier sont regroupées
+sous un garde React Router qui lit `korapass.session` dans `localStorage`.
+
+Lorsqu’une personne sans session ouvre une page protégée, le garde conserve l’URL demandée puis la
+redirige vers `/connexion`. Après une connexion ou une inscription valide, la session est créée sans
+enregistrer le mot de passe et l’utilisateur revient sur son URL initiale. Sans URL initiale, il arrive
+sur `/compte`.
+
+Le bouton « Se déconnecter » de `/compte` supprime uniquement `korapass.session`. Les brouillons et
+billets locaux restent disponibles pour une prochaine connexion.
+
+Cette protection organise l’expérience du prototype. Elle ne remplace pas l’authentification et les
+autorisations qui devront être appliquées par le backend.
 
 ## Design system
 

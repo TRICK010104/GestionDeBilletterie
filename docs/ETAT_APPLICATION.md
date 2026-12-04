@@ -69,6 +69,9 @@ src/
 | Route                                 | Écran                          | Nature actuelle                                                |
 | ------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
 | `/`                                   | Catalogue                      | Démonstration locale avec recherche côté navigateur            |
+| `/connexion` | Connexion | Session locale sans stockage du mot de passe |
+| `/inscription` | Inscription | Profil local et validation des champs |
+| `/compte` | Compte | Profil, accès aux billets et déconnexion |
 | `/evenements/:eventId`                | Détail événement               | Charge un événement de démonstration ou publié localement      |
 | `/reservation/pass`                   | Choix du pass                  | Solo ou Duo, conservé localement                               |
 | `/reservation/connexion`              | Coordonnée acheteur            | Téléphone ou e-mail conservé localement                        |
@@ -157,7 +160,9 @@ Le design system est disponible mais n’est pas encore la seule source de compo
 - aucun client TypeScript n’est généré ;
 - aucune requête HTTP n’est exécutée ;
 - les données de démonstration sont persistées uniquement dans `localStorage` ;
-- aucune authentification n’est présente ;
+- une session de démonstration protège les routes côté interface ;
+- aucun mot de passe n’est conservé dans `localStorage` ;
+- aucune authentification sécurisée côté serveur n’est encore présente ;
 - aucun mock MSW n’est présent ;
 - les événements, ventes, utilisateurs et QR restent des données locales de démonstration.
 
